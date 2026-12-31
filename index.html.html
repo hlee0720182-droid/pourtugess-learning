@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn European Portuguese</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E0 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+
+        .logo {
+            font-size: 36px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #1e5a96 0%, #2a7cb8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .streak-badge {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E72 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .completed-count {
+            background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .module-card {
+            background: white;
+            border: 2px solid #E8D5C4;
+            border-radius: 12px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .module-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+            border-color: #1e5a96;
+        }
+
+        .module-card.completed {
+            border-color: #4ECDC4;
+        }
+
+        .module-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .module-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e5a96;
+            margin-bottom: 8px;
+        }
+
+        .module-description {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 15px;
+        }
+
+        .module-button {
+            background: linear-gradient(135deg, #1e5a96 0%, #2a7cb8 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .module-button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(30, 90, 150, 0.3);
+        }
+
+        .completed-badge {
+            display: inline-block;
+            background: #4ECDC4;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .flashcard-container {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: 2px solid #E8D5C4;
+        }
+
+        .flashcard-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e5a96;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .flashcard {
+            perspective: 1000px;
+            height: 300px;
+            margin-bottom: 25px;
+            cursor: pointer;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front,
+        .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .flashcard-front {
+            background: linear-gradient(135deg, #1e5a96 0%, #2a7cb8 100%);
+            color: white;
+        }
+
+        .flashcard-back {
+            background: linear-gradient(135deg, #FFA500 0%, #FFB84D 100%);
+            color: white;
+            transform: rotateY(180deg);
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .flashcard-back-content {
+            font-size: 18px;
+        }
+
+        .grammar-note {
+            font-size: 13px;
+            font-style: italic;
+            opacity: 0.9;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            margin-top: 10px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e5a96 0%, #2a7cb8 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(30, 90, 150, 0.3);
+        }
+
+        .btn-secondary {
+            background: #E8D5C4;
+            color: #1e5a96;
+        }
+
+        .btn-secondary:hover {
+            background: #D9C4B3;
+        }
+
+        .btn-success {
+            background: #4ECDC4;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #3DB8B8;
+        }
+
+        .quiz-container {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: 2px solid #E8D5C4;
+        }
+
+        .quiz-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e5a96;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .quiz-question {
+            margin-bottom: 25px;
+        }
+
+        .quiz-question-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            padding: 15px;
+            border: 2px solid #E8D5C4;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            font-size: 15px;
+        }
+
+        .quiz-option:hover {
+            border-color: #1e5a96;
+            background: #F5F5F5;
+        }
+
+        .quiz-option.selected {
+            border-color: #1e5a96;
+            background: #E3F2FD;
+        }
+
+        .quiz-option.correct {
+            border-color: #4ECDC4;
+            background: #E0F7F6;
+            color: #2d9b94;
+        }
+
+        .quiz-option.incorrect {
+            border-color: #FF6B6B;
+            background: #FFEBEE;
+            color: #c62828;
+        }
+
+        .fill-blank-input {
+            padding: 10px 15px;
+            border: 2px solid #E8D5C4;
+            border-radius: 8px;
+            font-size: 15px;
+            width: 200px;
+            font-family: inherit;
+        }
+
+        .fill-blank-input:focus {
+            outline: none;
+            border-color: #1e5a96;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .feedback.correct {
+            background: #E0F7F6;
+            color: #2d9b94;
+            border: 1px solid #4ECDC4;
+        }
+
+        .feedback.incorrect {
+            background: #FFEBEE;
+            color: #c62828;
+            border: 1px solid #FF6B6B;
+        }
+
+        .quiz-results {
+            background: linear-gradient(135deg, #FFF8F0 0%, #FFF3E0 100%);
+            border: 2px solid #E8D5C4;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .results-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1e5a96;
+            margin-bottom: 15px;
+        }
+
+        .results-score {
+            font-size: 48px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+        }
+
+        .results-message {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .nav-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            background: white;
+            color: #1e5a96;
+            border: 2px solid #1e5a96;
+            margin: 5px;
+        }
+
+        .nav-button:hover {
+            background: #1e5a96;
+            color: white;
+        }
+
+        .back-button {
+            margin-bottom: 20px;
+        }
+
+        .pronunciation-btn {
+            background: #4ECDC4;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .pronunciation-btn:hover {
+            background: #3DB8B8;
+            transform: scale(1.05);
+        }
+
+        .card-counter {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .module-grid { grid-template-columns: 1fr; }
+            .flashcard-container, .quiz-container { padding: 20px; }
+            .flashcard { height: 250px; }
+            .flashcard-front, .flashcard-back { font-size: 20px; padding: 20px; }
+            .fill-blank-input { width: 100%; }
+            .logo { font-size: 28px; }
+            .progress-bar { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const MODULES = {
+            greetings: {
+                id: 'greetings',
+                title: 'Greetings & Cafés',
+                icon: '☕',
+                description: 'Learn how to greet and order at a café',
+                cards: [
+                    { id: 1, pt: 'Olá', en: 'Hello', grammar: 'Simple greeting' },
+                    { id: 2, pt: 'Bom dia', en: 'Good morning', grammar: 'Used until around noon' },
+                    { id: 3, pt: 'Boa tarde', en: 'Good afternoon', grammar: 'Used from noon to sunset' },
+                    { id: 4, pt: 'Boa noite', en: 'Good evening / Good night', grammar: 'Used after sunset' },
+                    { id: 5, pt: 'Como está?', en: 'How are you? (formal)', grammar: 'Formal singular; use "Como estás?" for informal' },
+                    { id: 6, pt: 'Um café, por favor', en: 'A coffee, please', grammar: 'Using "por favor" (please) for politeness' },
+                    { id: 7, pt: 'Uma água, se faz favor', en: 'A water, please (formal)', grammar: '"Se faz favor" is very formal/polite' },
+                    { id: 8, pt: 'Obrigado/a', en: 'Thank you (m/f)', grammar: 'Obrigado (masc), Obrigada (fem)' }
+                ],
+                quiz: [
+                    { id: 1, type: 'multiple', question: 'What do you say at 3 PM?', options: ['Bom dia', 'Boa tarde', 'Boa noite', 'Olá'], correct: 1, explanation: '"Boa tarde" is used in the afternoon.' },
+                    { id: 2, type: 'fillblank', question: 'Complete: "Um café, _____"', answer: 'por favor', explanation: '"Por favor" means "please".' },
+                    { id: 3, type: 'multiple', question: 'Which is the formal way to ask "How are you?"', options: ['Como estás?', 'Como está?', 'Como vai?', 'Tudo bem?'], correct: 1, explanation: '"Como está?" is the formal singular form.' },
+                    { id: 4, type: 'fillblank', question: 'What is the feminine form of "Obrigado"?', answer: 'Obrigada', explanation: 'Females say "Obrigada".' }
+                ]
+            },
+            routines: {
+                id: 'routines',
+                title: 'Daily Routines',
+                icon: '🌅',
+                description: 'Master daily activities and estar a + infinitive',
+                cards: [
+                    { id: 1, pt: 'Pequeno-almoço', en: 'Breakfast', grammar: 'European term; Brazilian says "café da manhã"' },
+                    { id: 2, pt: 'Estou a dormir', en: 'I am sleeping', grammar: 'Using "estar a + infinitive"' },
+                    { id: 3, pt: 'Estou a tomar o pequeno-almoço', en: 'I am having breakfast', grammar: 'Literally "I am taking breakfast"' },
+                    { id: 4, pt: 'Estou a trabalhar', en: 'I am working', grammar: 'European PT uses "estar a" for ongoing action' },
+                    { id: 5, pt: 'Casa de banho', en: 'Bathroom', grammar: 'European term; Brazilian says "banheiro"' },
+                    { id: 6, pt: 'Estou a tomar banho', en: 'I am taking a shower/bath', grammar: '"Banho" can mean shower or bath' },
+                    { id: 7, pt: 'Estou a ir para o trabalho', en: 'I am going to work', grammar: 'Using "ir para" with destination' },
+                    { id: 8, pt: 'Estou a ler um livro', en: 'I am reading a book', grammar: 'Estar a + infinitive' }
+                ],
+                quiz: [
+                    { id: 1, type: 'fillblank', question: 'Complete: "Estou a _____" (I am working)', answer: 'trabalhar', explanation: 'Estar a + infinitive for present continuous.' },
+                    { id: 2, type: 'multiple', question: 'European Portuguese word for "bathroom"?', options: ['Banheiro', 'Casa de banho', 'Toalete', 'Lavabo'], correct: 1, explanation: '"Casa de banho" is European Portuguese.' },
+                    { id: 3, type: 'fillblank', question: 'What is breakfast called in European Portuguese?', answer: 'Pequeno-almoço', explanation: 'European term for breakfast.' },
+                    { id: 4, type: 'multiple', question: 'How do you say "I am taking a shower" in European PT?', options: ['Tomo banho', 'Estou a tomar banho', 'Vou tomar banho', 'Terei banho'], correct: 1, explanation: '"Estou a tomar banho" is present continuous.' }
+                ]
+            },
+            food: {
+                id: 'food',
+                title: 'Ordering Food',
+                icon: '🍽️',
+                description: 'Common restaurant phrases in European Portuguese',
+                cards: [
+                    { id: 1, pt: 'Quero comer', en: 'I want to eat', grammar: 'Direct expression of desire' },
+                    { id: 2, pt: 'Uma mesa para dois, por favor', en: 'A table for two, please', grammar: 'Standard restaurant request' },
+                    { id: 3, pt: 'Qual é o prato do dia?', en: 'What is the dish of the day?', grammar: 'Daily specials' },
+                    { id: 4, pt: 'Recomenda algo?', en: 'Do you recommend something?', grammar: '"Recomendar" = to recommend' },
+                    { id: 5, pt: 'Queria um bife', en: 'I would like a steak', grammar: 'Polite conditional form' },
+                    { id: 6, pt: 'Com arroz e feijão', en: 'With rice and beans', grammar: 'Specifying sides with "com"' },
+                    { id: 7, pt: 'A conta, se faz favor', en: 'The check/bill, please', grammar: '"A conta" = the bill' },
+                    { id: 8, pt: 'Estava tudo delicioso', en: 'It was all delicious', grammar: 'Imperfect "estava" for past experience' }
+                ],
+                quiz: [
+                    { id: 1, type: 'multiple', question: 'How do you ask for a table for two?', options: ['Uma mesa de dois', 'Uma mesa para dois', 'Duas mesas para um', 'Uma mesa com dois'], correct: 1, explanation: '"Uma mesa para dois, por favor".' },
+                    { id: 2, type: 'fillblank', question: 'Complete: "Qual é o _____?" (dish of the day)', answer: 'prato do dia', explanation: '"Prato do dia" = dish of the day.' },
+                    { id: 3, type: 'multiple', question: 'More polite way to order?', options: ['Quero um café', 'Queria um café', 'Vou querer um café', 'Queria ter um café'], correct: 1, explanation: '"Queria" is more polite.' },
+                    { id: 4, type: 'fillblank', question: 'Complete: "A _____, se faz favor" (check)', answer: 'conta', explanation: '"A conta" = the bill.' }
+                ]
+            }
+        };
+
+        function EuropeanPortugueseApp() {
+            const [currentView, setCurrentView] = useState('home');
+            const [currentModule, setCurrentModule] = useState(null);
+            const [currentCardIndex, setCurrentCardIndex] = useState(0);
+            const [flipped, setFlipped] = useState(false);
+            const [progress, setProgress] = useState({});
+            const [streak, setStreak] = useState(0);
+            const [quizAnswers, setQuizAnswers] = useState({});
+            const [quizSubmitted, setQuizSubmitted] = useState(false);
+
+            useEffect(() => {
+                const savedProgress = localStorage.getItem('ptProgress');
+                const savedStreak = localStorage.getItem('ptStreak');
+                if (savedProgress) setProgress(JSON.parse(savedProgress));
+                if (savedStreak) setStreak(parseInt(savedStreak, 10) || 0);
+            }, []);
+
+            useEffect(() => {
+                localStorage.setItem('ptProgress', JSON.stringify(progress));
+            }, [progress]);
+
+            useEffect(() => {
+                localStorage.setItem('ptStreak', streak.toString());
+            }, [streak]);
+
+            const handleModuleStart = (moduleId) => {
+                setCurrentModule(MODULES[moduleId]);
+                setCurrentView('cards');
+                setCurrentCardIndex(0);
+                setFlipped(false);
+                setQuizAnswers({});
+                setQuizSubmitted(false);
+            };
+
+            const handleNextCard = () => {
+                if (currentCardIndex < currentModule.cards.length - 1) {
+                    setCurrentCardIndex(currentCardIndex + 1);
+                    setFlipped(false);
+                } else {
+                    setCurrentView('quiz');
+                    setQuizAnswers({});
+                    setQuizSubmitted(false);
+                }
+            };
+
+            const handlePrevCard = () => {
+                if (currentCardIndex > 0) {
+                    setCurrentCardIndex(currentCardIndex - 1);
+                    setFlipped(false);
+                }
+            };
+
+            const handleQuizAnswer = (questionId, answer) => {
+                if (!quizSubmitted) {
+                    setQuizAnswers({ ...quizAnswers, [questionId]: answer });
+                }
+            };
+
+            const handleQuizSubmit = () => {
+                setQuizSubmitted(true);
+                const correctCount = currentModule.quiz.filter(q =>
+                    q.type === 'multiple'
+                        ? quizAnswers[q.id] === q.correct
+                        : quizAnswers[q.id]?.toLowerCase().trim() === q.answer.toLowerCase().trim()
+                ).length;
+
+                if (correctCount === currentModule.quiz.length) {
+                    setProgress({ ...progress, [currentModule.id]: true });
+                    setStreak(streak + 1);
+                }
+            };
+
+            const handleBackToHome = () => {
+                setCurrentView('home');
+                setCurrentModule(null);
+                setCurrentCardIndex(0);
+                setFlipped(false);
+                setQuizAnswers({});
+                setQuizSubmitted(false);
+            };
+
+            return (
+                <div className="container">
+                    <header>
+                        <div className="logo">🇵🇹 Português Europeu</div>
+                        <div className="subtitle">Learn European Portuguese with confidence</div>
+                        <div className="progress-bar">
+                            <div className="streak-badge">🔥 Streak: {streak}</div>
+                            <div className="completed-count">
+                                ✓ Completed: {Object.values(progress).filter(Boolean).length}/3
+                            </div>
+                        </div>
+                    </header>
+
+                    {currentView === 'home' && (
+                        <HomeView modules={MODULES} progress={progress} onModuleStart={handleModuleStart} />
+                    )}
+
+                    {currentView === 'cards' && currentModule && (
+                        <CardsView
+                            module={currentModule}
+                            cardIndex={currentCardIndex}
+                            flipped={flipped}
+                            onCardFlip={() => setFlipped(!flipped)}
+                            onNextCard={handleNextCard}
+                            onPrevCard={handlePrevCard}
+                            onBack={handleBackToHome}
+                        />
+                    )}
+
+                    {currentView === 'quiz' && currentModule && (
+                        <QuizView
+                            module={currentModule}
+                            answers={quizAnswers}
+                            submitted={quizSubmitted}
+                            onAnswer={handleQuizAnswer}
+                            onSubmit={handleQuizSubmit}
+                            onBack={() => { setCurrentView('cards'); setQuizAnswers({}); setQuizSubmitted(false); }}
+                            onBackHome={handleBackToHome}
+                        />
+                    )}
+                </div>
+            );
+        }
+
+        function HomeView({ modules, progress, onModuleStart }) {
+            return (
+                <div className="module-grid">
+                    {Object.values(modules).map(module => (
+                        <div key={module.id} className={`module-card ${progress[module.id] ? 'completed' : ''}`}>
+                            <div className="module-icon">{module.icon}</div>
+                            <div className="module-title">{module.title}</div>
+                            <div className="module-description">{module.description}</div>
+                            <button className="module-button" onClick={() => onModuleStart(module.id)}>
+                                {progress[module.id] ? 'Review Module' : 'Start Learning'}
+                            </button>
+                            {progress[module.id] && <div className="completed-badge">✓ Completed</div>}
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        function CardsView({ module, cardIndex, flipped, onCardFlip, onNextCard, onPrevCard, onBack }) {
+            const card = module.cards[cardIndex];
+
+            const speak = (text, e) => {
+                e.stopPropagation();
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'pt-PT';
+                    window.speechSynthesis.speak(utterance);
+                } else {
+                    alert('Audio pronunciation is not supported in this browser.');
+                }
+            };
+
+            return (
+                <div className="flashcard-container">
+                    <button className="nav-button back-button" onClick={onBack}>← Back to Modules</button>
+                    <div className="flashcard-title">{module.icon} {module.title}</div>
+
+                    <div className={`flashcard ${flipped ? 'flipped' : ''}`} onClick={onCardFlip}>
+                        <div className="flashcard-inner">
+                            <div className="flashcard-front">
+                                <div>
+                                    <div style={{ marginBottom: '15px' }}>{card.pt}</div>
+                                    <button className="pronunciation-btn" onClick={(e) => speak(card.pt, e)}>
+                                        🔊 Listen (pt-PT)
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="flashcard-back">
+                                <div className="flashcard-back-content">{card.en}</div>
+                                <div className="grammar-note">{card.grammar}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="controls">
+                        <button className="btn btn-secondary" onClick={onPrevCard} disabled={cardIndex === 0}>← Previous</button>
+                        <button className="btn btn-primary" onClick={onCardFlip}>🔄 Flip Card</button>
+                        <button className="btn btn-success" onClick={onNextCard}>
+                            {cardIndex === module.cards.length - 1 ? 'Start Quiz →' : 'Next →'}
+                        </button>
+                    </div>
+
+                    <div className="card-counter">
+                        Card {cardIndex + 1} of {module.cards.length} (Click card to flip)
+                    </div>
+                </div>
+            );
+        }
+
+        function QuizView({ module, answers, submitted, onAnswer, onSubmit, onBack, onBackHome }) {
+            const correctCount = module.quiz.filter(q =>
+                q.type === 'multiple'
+                    ? answers[q.id] === q.correct
+                    : answers[q.id]?.toLowerCase().trim() === q.answer.toLowerCase().trim()
+            ).length;
+
+            return (
+                <div className="quiz-container">
+                    <button className="nav-button back-button" onClick={onBack}>← Back to Flashcards</button>
+                    <div className="quiz-title">{module.icon} {module.title} — Quiz</div>
+
+                    {module.quiz.map((q, idx) => {
+                        const isCorrect = q.type === 'multiple'
+                            ? answers[q.id] === q.correct
+                            : answers[q.id]?.toLowerCase().trim() === q.answer.toLowerCase().trim();
+
+                        return (
+                            <div key={q.id} className="quiz-question">
+                                <div className="quiz-question-text">{idx + 1}. {q.question}</div>
+
+                                {q.type === 'multiple' ? (
+                                    <div className="quiz-options">
+                                        {q.options.map((opt, oIdx) => {
+                                            let cls = 'quiz-option';
+                                            if (submitted) {
+                                                if (oIdx === q.correct) cls += ' correct';
+                                                else if (answers[q.id] === oIdx) cls += ' incorrect';
+                                            } else if (answers[q.id] === oIdx) {
+                                                cls += ' selected';
+                                            }
+                                            return (
+                                                <div key={oIdx} className={cls} onClick={() => onAnswer(q.id, oIdx)}>
+                                                    {opt}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                ) : (
+                                    <input
+                                        type="text"
+                                        className="fill-blank-input"
+                                        placeholder="Type your answer..."
+                                        value={answers[q.id] || ''}
+                                        onChange={(e) => onAnswer(q.id, e.target.value)}
+                                        disabled={submitted}
+                                    />
+                                )}
+
+                                {submitted && (
+                                    <div className={`feedback ${isCorrect ? 'correct' : 'incorrect'}`}>
+                                        <strong>{isCorrect ? '✓ Correct! ' : '✗ Not quite. '}</strong>
+                                        {!isCorrect && q.type === 'fillblank' && <span>Answer: <strong>{q.answer}</strong>. </span>}
+                                        {q.explanation}
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
+
+                    {!submitted ? (
+                        <div className="controls">
+                            <button className="btn btn-primary" onClick={onSubmit}>Submit Quiz</button>
+                        </div>
+                    ) : (
+                        <div className="quiz-results">
+                            <div className="results-title">
+                                {correctCount === module.quiz.length ? 'Parabéns! 🎉' : 'Good try!'}
+                            </div>
+                            <div className="results-score">{correctCount} / {module.quiz.length}</div>
+                            <div className="results-message">
+                                {correctCount === module.quiz.length
+                                    ? 'You passed and earned a streak point!'
+                                    : 'Review the explanations above and try again to complete the module.'}
+                            </div>
+                            <button className="btn btn-primary" onClick={onBackHome}>Back to Home</button>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<EuropeanPortugueseApp />);
+    </script>
+</body>
+</html>
